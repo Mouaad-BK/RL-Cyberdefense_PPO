@@ -1,0 +1,26 @@
+[project]
+name = "cyberdefense-rl-ppo"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "BOUISHAK Mouaad", email = "bouishak.mouaad@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "gymnasium>=1.4.0",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pandas>=3.1.1",
+    "sb3-contrib>=2.9.2",
+    "scipy>=1.18.1",
+    "stable-baselines3>=2.9.2",
+    "streamlit>=1.67.0",
+]
+
+[project.scripts]
+cyberdefense-rl-ppo = "cyberdefense_rl_ppo:main"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"

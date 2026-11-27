@@ -352,13 +352,74 @@ def page_analysis():
         st.pyplot(fig2)
         plt.close(fig2)
 
-    st.caption("Effect = mean score with the component minus mean score without it. "
-               "Bars show the 95% bootstrap CI. If the bar crosses 0, the effect is not reliable.")
-
 
 def page_run():
     top_bar("Run a model")
-    st.info("To write: choose switches, train, play an episode.")
+
+    # ---------- choices ----------
+    c1, c2, c3 = st.columns(3, gap="large")
+    with c1:
+        st.markdown("**Extensions**")
+        lstm = st.checkbox("LSTM")
+        entropy = st.checkbox("Entropy")
+        history = st.checkbox("History")
+    with c2:
+        st.markdown("**Environment**")
+        noise_label = st.radio("False alert rate", ["15%", "40%"], horizontal=True)
+        seed = st.number_input("Seed", min_value=0, max_value=999, value=0, step=1)
+    with c3:
+        st.markdown("**Training**")
+        total_steps = st.number_input("Total actions", min_value=512, max_value=200_000,
+                                      value=25_600, step=512)
+        eval_every = st.number_input("Evaluate every (must divide Total actions)", min_value=512, max_value=50_000,
+                                     value=2_560, step=512)
+        n_eval = st.number_input("Evaluation episodes", min_value=1, max_value=50,
+                                 value=5, step=1)
+
+    noise = config.FALSE_ALERT_NOMINAL if noise_label == "15%" else config.FALSE_ALERT_HIGH
+
+    if not st.button("Train"):
+        return
+
+    from ppo.train import train_one       # imported here so the app opens fast
+
+    bar = st.progress(0.0, text="Training...")
+
+    def update(done, total):
+        bar.progress(min(done / total, 1.0), text=f"{done} / {total} actions")
+
+    rows = train_one(
+                bool(lstm), bool(entropy), bool(history), noise, int(seed),
+        total_steps=int(total_steps), eval_every=int(eval_every), n_eval_episodes=int(n_eval),
+        raw_dir=os.path.join(config.ROOT, "results", "custom", "raw"),
+        models_dir=os.path.join(config.ROOT, "results", "custom", "models"),
+        progress=update,
+    )
+    bar.empty()
+
+    mine = pd.DataFrame(rows)
+    st.metric("Final score", f"{mine['score'].iloc[-1]:.0f}")
+
+    # official mean curve of the same config (if it exists)
+    data = load_results()
+    official = pd.DataFrame()
+    if not data.empty:
+        d = data[(data["lstm"] == int(lstm)) & (data["entropy"] == int(entropy))
+                 & (data["history"] == int(history)) & (data["noise"] == noise)]
+        if not d.empty:
+            official = d.groupby("steps")["score"].mean().reset_index()
+
+    fig, ax = plt.subplots(figsize=(11, 4.5))
+    ax.plot(mine["steps"], mine["score"], marker="o", linewidth=2, label="Your run")
+    if not official.empty:
+        ax.plot(official["steps"], official["score"], marker="o", linewidth=2,
+                linestyle="--", label="Official mean (same config)")
+    ax.set_xlabel("Training steps")
+    ax.set_ylabel("Score")
+    ax.legend()
+    ax.grid(alpha=0.3)
+    st.pyplot(fig)
+    plt.close(fig)
 
 
 pages = {"home": page_home, "analysis": page_analysis, "run": page_run}

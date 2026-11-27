@@ -32,10 +32,10 @@ COST_COMPROMISED = -10   # at every action, each infected PC costs the agent 10 
 # -------------------------------------------------------------
 # 4. TRAINING (identical for all 8 configurations)
 # -------------------------------------------------------------
-TOTAL_STEPS = 25600        # each training run lasts 100,000 actions in total
-SEEDS = [0, 1, 2]      # each configuration is trained 5 times, once per seed
-N_EVAL_EPISODES = 5        # each evaluation plays 20 episodes with no exploration
-EVAL_EVERY = 2_560          # the agent is evaluated every 10,000 actions (one point on the curve)
+TOTAL_STEPS = 25_600        # each training run lasts 100,000 actions in total
+SEEDS = [0, 1, 2, 3, 4]      # each configuration is trained 5 times, once per seed
+N_EVAL_EPISODES = 5      # each evaluation plays 20 episodes with no exploration
+EVAL_EVERY = 2_560                  # the agent is evaluated every 10,000 actions (one point on the curve)
 
 
 # -------------------------------------------------------------
